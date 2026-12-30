@@ -1,17 +1,8 @@
-# Campus AI - Lightweight Cloud Deployment
 
-# Backend
-fastapi>=0.115.0
-uvicorn>=0.30.0
-pydantic>=2.9.0
+# Campus AI - Streamlit Cloud Deployment
 
-# AI and agent workflow
+streamlit>=1.40.0
 google-genai>=1.0.0
 langgraph>=0.2.0
-
-# Frontend
-streamlit>=1.40.0
-requests>=2.32.0
-
-# Environment configuration
 python-dotenv>=1.0.0
+

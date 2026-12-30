@@ -1,25 +1,10 @@
 
 import os
-import requests
 import streamlit as st
 
 # =========================================================
 # 1. CONFIGURATION
 # =========================================================
-
-# Read backend URL from environment variables or Streamlit secrets.
-API_URL = os.getenv("API_URL", "").strip()
-
-if not API_URL:
-    try:
-        API_URL = st.secrets["API_URL"]
-    except (KeyError, FileNotFoundError):
-        API_URL = "http://127.0.0.1:8001"
-
-API_URL = API_URL.rstrip("/")
-
-CHAT_URL = f"{API_URL}/chat"
-HEALTH_URL = f"{API_URL}/health"
 
 st.set_page_config(
     page_title="Campus AI | University Assistant",
@@ -27,6 +12,31 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+# Load Streamlit Cloud Secrets before importing the AI workflow.
+# Locally, utils.py will load values from the .env file.
+for secret_name in [
+    "LLM_PROVIDER",
+    "GEMINI_API_KEY",
+    "GEMINI_MODEL"
+]:
+    try:
+        secret_value = st.secrets.get(secret_name)
+    except Exception:
+        secret_value = None
+
+    if secret_value:
+        os.environ[secret_name] = str(secret_value)
+
+# Import the existing AI workflow directly.
+from utils import GEMINI_API_KEY
+from agents import run_assistant
+
+API_URL = ""
+CHAT_URL = ""
+HEALTH_URL = ""
+
+backend_online = bool(GEMINI_API_KEY)
 
 # =========================================================
 # 2. ORIGINAL CAMPUS AI DESIGN SYSTEM
@@ -369,24 +379,10 @@ if "pending_question" not in st.session_state:
 
 
 # =========================================================
-# 4. BACKEND STATUS
+# 4. AI ENGINE STATUS
 # =========================================================
 
-def check_backend():
-
-    try:
-        response = requests.get(
-            HEALTH_URL,
-            timeout=4
-        )
-
-        return response.status_code == 200
-
-    except requests.RequestException:
-        return False
-
-
-backend_online = check_backend()
+backend_online = bool(os.getenv("GEMINI_API_KEY"))
 
 
 # =========================================================
@@ -582,24 +578,13 @@ for index, question in enumerate(suggestions):
 
 
 # =========================================================
-# 9. API FUNCTION
+# 9. AI ASSISTANT FUNCTION
 # =========================================================
 
 def ask_assistant(question):
 
     try:
-
-        response = requests.post(
-            CHAT_URL,
-            json={
-                "question": question
-            },
-            timeout=300
-        )
-
-        response.raise_for_status()
-
-        result = response.json()
+        result = run_assistant(question)
 
         return {
             "success": True,
@@ -608,7 +593,7 @@ def ask_assistant(question):
                 "I could not generate an answer."
             ),
             "sources": result.get("sources", []),
-            "evidence_found": result.get("evidence_found"),
+            "evidence_found": result.get("grounded"),
             "evaluation_status": result.get(
                 "evaluation_status"
             ),
@@ -617,30 +602,13 @@ def ask_assistant(question):
             )
         }
 
-    except requests.Timeout:
-
+    except Exception:
         return {
             "success": False,
             "answer": (
-                "The request timed out. "
-                "Please try again."
+                "Campus AI encountered an error while "
+                "processing your question. Please try again."
             )
-        }
-
-    except requests.RequestException as error:
-
-        return {
-            "success": False,
-            "answer": (
-                f"Could not connect to the backend: {error}"
-            )
-        }
-
-    except (ValueError, TypeError) as error:
-
-        return {
-            "success": False,
-            "answer": f"Invalid API response: {error}"
         }
 
 
@@ -755,13 +723,13 @@ def process_question(question):
     with st.chat_message("user"):
         st.markdown(question)
 
-    # Backend availability
+       # AI configuration availability
 
-    if not check_backend():
+    if not backend_online:
 
         error_message = (
-            "The AI backend is offline. "
-            "Please start the FastAPI server."
+            "The Gemini API key is not configured. "
+            "Please check your application secrets."
         )
 
         st.session_state.messages.append({
@@ -773,7 +741,6 @@ def process_question(question):
             st.error(error_message)
 
         return
-
     # Generate answer
 
     with st.chat_message("assistant"):
