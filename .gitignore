@@ -23,7 +23,11 @@ venv315/
 *.log
 
 # Private project data and backups
-data/
+# Ignore private data but include sample university documents
+data/*
+!data/course_database_systems.txt
+!data/faq.txt
+!data/student_handbook.txt
 backup/
 finetuning/
 

@@ -1,0 +1,12 @@
+SAMPLE STUDENT FAQ
+Q: Where can I find my examination timetable?
+A: Check the official academic portal and examination office announcements. This sample knowledge base does not contain a live timetable.
+
+Q: How can I understand a lecture PDF?
+A: Upload or provide the relevant course document, then ask for a summary, explanation, glossary, or practice questions.
+
+Q: Can the assistant confirm my grades?
+A: No. Grades are private student records and must be checked through an authenticated official university system.
+
+Q: Is a generated study plan an official schedule?
+A: No. It is a suggested personal plan. Official deadlines and examination dates must be verified with the university.

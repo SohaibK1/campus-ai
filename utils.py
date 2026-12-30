@@ -1,123 +1,37 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
-# =====================================================
-# ENVIRONMENT CONFIGURATION
-# =====================================================
+# Load local environment variables without overriding
+# environment variables supplied by cloud hosting.
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env", override=False)
 
-load_dotenv()
+# Gemini configuration
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
 
-# =====================================================
-# LLM PROVIDER CONFIGURATION
-# =====================================================
-
-LLM_PROVIDER = os.getenv(
-    "LLM_PROVIDER", "ollama"
-).strip().lower()
-
-# =====================================================
-# OLLAMA CONFIGURATION
-# =====================================================
-
-OLLAMA_MODEL = os.getenv(
-    "OLLAMA_MODEL", "qwen3:1.7b"
-)
-
-OLLAMA_BASE_URL = os.getenv(
-    "OLLAMA_BASE_URL",
-    "http://127.0.0.1:11434"
-)
-
-# =====================================================
-# OPENAI CONFIGURATION
-# =====================================================
-
-OPENAI_MODEL = os.getenv(
-    "OPENAI_MODEL", "gpt-4.1-mini"
-)
-
-OPENAI_API_KEY = os.getenv(
-    "OPENAI_API_KEY", ""
-)
-
-# =====================================================
-# GOOGLE GEMINI CONFIGURATION
-# =====================================================
-
-GEMINI_API_KEY = os.getenv(
-    "GEMINI_API_KEY", ""
-)
-
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv(
-    "GEMINI_MODEL", "gemini-2.5-flash"
-)
+    "GEMINI_MODEL",
+    "gemini-2.5-flash"
+).strip()
 
-# =====================================================
-# EMBEDDING CONFIGURATION
-# =====================================================
+# Document storage
+DATA_DIR = BASE_DIR / "data"
 
-EMBEDDING_MODEL = os.getenv(
-    "EMBEDDING_MODEL",
-    "BAAI/bge-m3"
-)
-
-# =====================================================
-# VECTOR DATABASE CONFIGURATION
-# =====================================================
-
-CHROMA_DIR = os.getenv(
-    "CHROMA_DIR",
-    os.getenv("CHROMA_PERSIST_DIRECTORY", "./chroma_db")
-)
-
-COLLECTION_NAME = os.getenv(
-    "COLLECTION_NAME",
-    "university_knowledge"
-)
-
-# =====================================================
-# VALIDATION
-# =====================================================
-
-SUPPORTED_PROVIDERS = {
-    "ollama",
-    "openai",
-    "gemini"
-}
-
-if LLM_PROVIDER not in SUPPORTED_PROVIDERS:
+if LLM_PROVIDER != "gemini":
     raise ValueError(
-        f"Unsupported LLM_PROVIDER: {LLM_PROVIDER}. "
-        "Choose ollama, openai, or gemini."
+        "This lightweight deployment currently supports "
+        "Gemini only. Set LLM_PROVIDER=gemini."
     )
 
-if LLM_PROVIDER == "openai" and not OPENAI_API_KEY:
+if not GEMINI_API_KEY:
     raise ValueError(
-        "OPENAI_API_KEY is required when "
-        "LLM_PROVIDER=openai."
+        "GEMINI_API_KEY is missing. Configure it in your "
+        "local .env file or cloud environment variables."
     )
-
-if LLM_PROVIDER == "gemini" and not GEMINI_API_KEY:
-    raise ValueError(
-        "GEMINI_API_KEY is required when "
-        "LLM_PROVIDER=gemini."
-    )
-
-# =====================================================
-# CONFIGURATION STATUS
-# =====================================================
 
 print("Campus AI configuration loaded successfully.")
 print(f"LLM Provider: {LLM_PROVIDER}")
-
-if LLM_PROVIDER == "gemini":
-    print(f"Gemini Model: {GEMINI_MODEL}")
-
-elif LLM_PROVIDER == "openai":
-    print(f"OpenAI Model: {OPENAI_MODEL}")
-
-elif LLM_PROVIDER == "ollama":
-    print(f"Ollama Model: {OLLAMA_MODEL}")
-
-print(f"Embedding Model: {EMBEDDING_MODEL}")
-print(f"ChromaDB Collection: {COLLECTION_NAME}")
+print(f"Gemini Model: {GEMINI_MODEL}")
+print(f"Document Directory: {DATA_DIR}")

@@ -7,10 +7,16 @@ import streamlit as st
 # 1. CONFIGURATION
 # =========================================================
 
-API_URL = os.getenv(
-    "API_URL",
-    "http://127.0.0.1:8001"
-).rstrip("/")
+# Read backend URL from environment variables or Streamlit secrets.
+API_URL = os.getenv("API_URL", "").strip()
+
+if not API_URL:
+    try:
+        API_URL = st.secrets["API_URL"]
+    except (KeyError, FileNotFoundError):
+        API_URL = "http://127.0.0.1:8001"
+
+API_URL = API_URL.rstrip("/")
 
 CHAT_URL = f"{API_URL}/chat"
 HEALTH_URL = f"{API_URL}/health"
@@ -864,7 +870,7 @@ st.html("""
 
     <br><br>
 
-    Powered by FastAPI • LangGraph • ChromaDB • Google Gemini
+    Powered by Streamlit • FastAPI • LangGraph • Google Gemini
 
 </div>
 """)

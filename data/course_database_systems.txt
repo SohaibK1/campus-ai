@@ -1,0 +1,15 @@
+SAMPLE COURSE OUTLINE: DATABASE SYSTEMS
+This is fictional demonstration content.
+
+Course topics:
+1. Introduction to database systems and database users.
+2. Entity-Relationship (ER) modeling.
+3. Relational model and relational algebra.
+4. SQL: data definition, data manipulation, joins, grouping, and subqueries.
+5. Functional dependencies and normalization.
+6. Transactions and ACID properties.
+7. Concurrency control and recovery.
+8. Indexing and query processing.
+
+Suggested learning approach:
+Review lecture notes, practice SQL queries, draw ER diagrams, and solve normalization exercises. The instructor's current course outline takes precedence over this sample.
