@@ -1,0 +1,40 @@
+.venv/
+__pycache__/
+.env
+.venv311/
+chroma_db/
+outputs/
+*.pyc
+
+# Environment and secrets
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python environments
+venv/
+venv315/
+.pytest_cache/
+
+# Databases and generated files
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Private project data and backups
+data/
+backup/
+finetuning/
+
+# Model files
+*.bin
+*.safetensors
+*.gguf
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Backup files
+*_backup.py
